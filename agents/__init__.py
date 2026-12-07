@@ -1,6 +1,13 @@
 """Pac-Man and Ghost agent implementations."""
 
+from agents.adversarial_agents import (
+    AlphaBetaAgent,
+    ExpectimaxAgent,
+    MinimaxAgent,
+    ReflexAgent,
+)
 from agents.base import BaseAgent, BaseGhost, StepTelemetry
+from agents.ghosts import ChasingGhost, RandomGhost
 from agents.heuristics import (
     bfs_distance_map,
     evaluation_function,
@@ -30,4 +37,10 @@ __all__ = [
     "DFSAgent",
     "UCSAgent",
     "AStarAgent",
+    "RandomGhost",
+    "ChasingGhost",
+    "ReflexAgent",
+    "MinimaxAgent",
+    "AlphaBetaAgent",
+    "ExpectimaxAgent",
 ]
