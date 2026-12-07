@@ -1,0 +1,374 @@
+[
+  {
+    "map_name": "05_classic_4ghosts",
+    "agent_name": "Reflex",
+    "ghost_type": "RandomGhost",
+    "seed": 7,
+    "step": 85,
+    "failure_type": "OSCILLATION",
+    "pacman_pos": [
+      15,
+      5
+    ],
+    "ghost_positions": [
+      [
+        13,
+        9
+      ],
+      [
+        11,
+        11
+      ],
+      [
+        11,
+        13
+      ],
+      [
+        4,
+        7
+      ]
+    ],
+    "score": 885,
+    "snapshot_path": "results/failures/01_oscillation_05_classic_4ghosts_reflex_seed7_step85.png",
+    "replay_cmd": "python main.py --map 05_classic_4ghosts --agent reflex --ghost random --seed 7"
+  },
+  {
+    "map_name": "05_classic_4ghosts",
+    "agent_name": "Reflex",
+    "ghost_type": "RandomGhost",
+    "seed": 7,
+    "step": 500,
+    "failure_type": "TIMEOUT_LOSS",
+    "pacman_pos": [
+      5,
+      3
+    ],
+    "ghost_positions": [
+      [
+        7,
+        9
+      ],
+      [
+        18,
+        5
+      ],
+      [
+        5,
+        12
+      ],
+      [
+        19,
+        8
+      ]
+    ],
+    "score": 2520,
+    "snapshot_path": "results/failures/02_timeout_loss_05_classic_4ghosts_reflex_seed7_step500.png",
+    "replay_cmd": "python main.py --map 05_classic_4ghosts --agent reflex --ghost random --seed 7"
+  },
+  {
+    "map_name": "05_classic_4ghosts",
+    "agent_name": "Minimax",
+    "ghost_type": "RandomGhost",
+    "seed": 1,
+    "step": 111,
+    "failure_type": "OSCILLATION",
+    "pacman_pos": [
+      9,
+      5
+    ],
+    "ghost_positions": [
+      [
+        11,
+        1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        11
+      ]
+    ],
+    "score": 1369,
+    "snapshot_path": "results/failures/03_oscillation_05_classic_4ghosts_minimax_seed1_step111.png",
+    "replay_cmd": "python main.py --map 05_classic_4ghosts --agent minimax --ghost random --seed 1"
+  },
+  {
+    "map_name": "05_classic_4ghosts",
+    "agent_name": "Minimax",
+    "ghost_type": "RandomGhost",
+    "seed": 1,
+    "step": 500,
+    "failure_type": "TIMEOUT_LOSS",
+    "pacman_pos": [
+      7,
+      11
+    ],
+    "ghost_positions": [
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        5
+      ],
+      [
+        19,
+        3
+      ],
+      [
+        9,
+        11
+      ]
+    ],
+    "score": 2510,
+    "snapshot_path": "results/failures/04_timeout_loss_05_classic_4ghosts_minimax_seed1_step500.png",
+    "replay_cmd": "python main.py --map 05_classic_4ghosts --agent minimax --ghost random --seed 1"
+  },
+  {
+    "map_name": "05_classic_4ghosts",
+    "agent_name": "Alpha-Beta",
+    "ghost_type": "RandomGhost",
+    "seed": 1,
+    "step": 111,
+    "failure_type": "OSCILLATION",
+    "pacman_pos": [
+      9,
+      5
+    ],
+    "ghost_positions": [
+      [
+        11,
+        1
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        6,
+        11
+      ]
+    ],
+    "score": 1369,
+    "snapshot_path": "results/failures/05_oscillation_05_classic_4ghosts_alphabeta_seed1_step111.png",
+    "replay_cmd": "python main.py --map 05_classic_4ghosts --agent alphabeta --ghost random --seed 1"
+  },
+  {
+    "map_name": "05_classic_4ghosts",
+    "agent_name": "Alpha-Beta",
+    "ghost_type": "RandomGhost",
+    "seed": 1,
+    "step": 500,
+    "failure_type": "TIMEOUT_LOSS",
+    "pacman_pos": [
+      7,
+      11
+    ],
+    "ghost_positions": [
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        5
+      ],
+      [
+        19,
+        3
+      ],
+      [
+        9,
+        11
+      ]
+    ],
+    "score": 2510,
+    "snapshot_path": "results/failures/06_timeout_loss_05_classic_4ghosts_alphabeta_seed1_step500.png",
+    "replay_cmd": "python main.py --map 05_classic_4ghosts --agent alphabeta --ghost random --seed 1"
+  },
+  {
+    "map_name": "05_classic_4ghosts",
+    "agent_name": "Expectimax",
+    "ghost_type": "RandomGhost",
+    "seed": 6,
+    "step": 217,
+    "failure_type": "OSCILLATION",
+    "pacman_pos": [
+      1,
+      10
+    ],
+    "ghost_positions": [
+      [
+        6,
+        1
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        5,
+        11
+      ],
+      [
+        18,
+        3
+      ]
+    ],
+    "score": 1873,
+    "snapshot_path": "results/failures/07_oscillation_05_classic_4ghosts_expectimax_seed6_step217.png",
+    "replay_cmd": "python main.py --map 05_classic_4ghosts --agent expectimax --ghost random --seed 6"
+  },
+  {
+    "map_name": "05_classic_4ghosts",
+    "agent_name": "Expectimax",
+    "ghost_type": "RandomGhost",
+    "seed": 6,
+    "step": 500,
+    "failure_type": "TIMEOUT_LOSS",
+    "pacman_pos": [
+      15,
+      9
+    ],
+    "ghost_positions": [
+      [
+        15,
+        5
+      ],
+      [
+        15,
+        12
+      ],
+      [
+        11,
+        6
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "score": 1700,
+    "snapshot_path": "results/failures/08_timeout_loss_05_classic_4ghosts_expectimax_seed6_step500.png",
+    "replay_cmd": "python main.py --map 05_classic_4ghosts --agent expectimax --ghost random --seed 6"
+  },
+  {
+    "map_name": "04_open_arena",
+    "agent_name": "Expectimax",
+    "ghost_type": "RandomGhost",
+    "seed": 12,
+    "step": 301,
+    "failure_type": "DEAD_END_LOSS",
+    "pacman_pos": [
+      12,
+      2
+    ],
+    "ghost_positions": [
+      [
+        12,
+        6
+      ],
+      [
+        12,
+        2
+      ]
+    ],
+    "score": 909,
+    "snapshot_path": "results/failures/09_dead_end_loss_04_open_arena_expectimax_seed12_step301.png",
+    "replay_cmd": "python main.py --map 04_open_arena --agent expectimax --ghost random --seed 12"
+  },
+  {
+    "map_name": "05_classic_4ghosts",
+    "agent_name": "Expectimax",
+    "ghost_type": "ChasingGhost",
+    "seed": 12,
+    "step": 301,
+    "failure_type": "DEAD_END_LOSS",
+    "pacman_pos": [
+      2,
+      11
+    ],
+    "ghost_positions": [
+      [
+        1,
+        11
+      ],
+      [
+        1,
+        13
+      ],
+      [
+        2,
+        11
+      ],
+      [
+        2,
+        11
+      ]
+    ],
+    "score": 739,
+    "snapshot_path": "results/failures/10_dead_end_loss_05_classic_4ghosts_expectimax_seed12_step301.png",
+    "replay_cmd": "python main.py --map 05_classic_4ghosts --agent expectimax --ghost chasing --seed 12"
+  },
+  {
+    "map_name": "03_medium_2ghosts",
+    "agent_name": "Reflex",
+    "ghost_type": "RandomGhost",
+    "seed": 18,
+    "step": 79,
+    "failure_type": "DEAD_END_LOSS",
+    "pacman_pos": [
+      2,
+      9
+    ],
+    "ghost_positions": [
+      [
+        2,
+        9
+      ],
+      [
+        2,
+        9
+      ]
+    ],
+    "score": 271,
+    "snapshot_path": "results/failures/11_dead_end_loss_03_medium_2ghosts_reflex_seed18_step79.png",
+    "replay_cmd": "python main.py --map 03_medium_2ghosts --agent reflex --ghost random --seed 18"
+  },
+  {
+    "map_name": "03_medium_2ghosts",
+    "agent_name": "Minimax",
+    "ghost_type": "RandomGhost",
+    "seed": 17,
+    "step": 63,
+    "failure_type": "DEAD_END_LOSS",
+    "pacman_pos": [
+      1,
+      1
+    ],
+    "ghost_positions": [
+      [
+        1,
+        1
+      ],
+      [
+        11,
+        3
+      ]
+    ],
+    "score": 317,
+    "snapshot_path": "results/failures/12_dead_end_loss_03_medium_2ghosts_minimax_seed17_step63.png",
+    "replay_cmd": "python main.py --map 03_medium_2ghosts --agent minimax --ghost random --seed 17"
+  }
+]
