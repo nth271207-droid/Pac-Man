@@ -1,0 +1,9 @@
+map,algorithm,path_cost,nodes_expanded,max_frontier,time_ms
+01_small_search,BFS,35,83,6,0.4865
+01_small_search,DFS,81,120,7,0.8662
+01_small_search,UCS,35,83,6,0.4856
+01_small_search,A*,35,40,5,0.4547
+02_deadend_search,BFS,55,169,8,0.8427
+02_deadend_search,DFS,82,229,10,1.1455
+02_deadend_search,UCS,55,169,8,0.8226
+02_deadend_search,A*,55,67,7,0.7293
