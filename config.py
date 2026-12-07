@@ -34,10 +34,16 @@ MAP_FILES = [
 # UI Layout & Timing Constants
 TILE_SIZE = 32
 DASHBOARD_WIDTH = 320
-DEFAULT_FPS = 10
+DEFAULT_FPS = 2
 MIN_FPS = 1
-MAX_FPS = 60
-FPS_STEP = 2
+MAX_FPS = 20
+FPS_STEP = 1
+RENDER_FPS = 60
+TILE_STEP_SECONDS = 0.5
+
+# Classic Ghost Scatter / Chase Wave Durations (in game steps)
+CLASSIC_SCATTER_STEPS = 10
+CLASSIC_CHASE_STEPS = 30
 
 # Color Palette (RGB / RGBA tuples)
 COLOR_BG = (12, 14, 24)

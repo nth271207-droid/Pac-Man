@@ -7,7 +7,19 @@ from agents.adversarial_agents import (
     ReflexAgent,
 )
 from agents.base import BaseAgent, BaseGhost, StepTelemetry
-from agents.ghosts import ChasingGhost, RandomGhost
+from agents.ghosts import (
+    BlinkyGhost,
+    ChasingGhost,
+    ClassicGhost,
+    ClassicGhostTeam,
+    ClydeGhost,
+    InkyGhost,
+    PinkyGhost,
+    RandomGhost,
+    create_classic_ghosts,
+    is_scatter_wave,
+    nearest_walkable_cell,
+)
 from agents.heuristics import (
     bfs_distance_map,
     evaluation_function,
@@ -39,6 +51,15 @@ __all__ = [
     "AStarAgent",
     "RandomGhost",
     "ChasingGhost",
+    "ClassicGhost",
+    "BlinkyGhost",
+    "PinkyGhost",
+    "InkyGhost",
+    "ClydeGhost",
+    "ClassicGhostTeam",
+    "create_classic_ghosts",
+    "is_scatter_wave",
+    "nearest_walkable_cell",
     "ReflexAgent",
     "MinimaxAgent",
     "AlphaBetaAgent",

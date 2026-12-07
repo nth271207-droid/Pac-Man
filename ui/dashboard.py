@@ -95,6 +95,7 @@ class Dashboard:
         paused: bool,
         show_overlay: bool,
         fps: int,
+        ghost_status: str = "",
     ) -> None:
         """Draw telemetry metrics and hotkey reference onto the right sidebar."""
         panel_rect = pygame.Rect(x_offset, 0, self.width, height)
@@ -125,10 +126,13 @@ class Dashboard:
         else:
             status_text, status_col = "RUNNING", config.COLOR_WIN
 
+        ghost_display = f"{ghost_label} ({ghost_status})" if ghost_status else ghost_label
+        speed_display = f"{fps} tile/s ({1.0 / fps:.2f}s/tile)"
+
         rows: List[Tuple[str, str, Tuple[int, int, int]]] = [
             ("Map", map_name, config.COLOR_TEXT),
             ("Agent", agent_label, config.COLOR_ACCENT),
-            ("Ghost", ghost_label, config.COLOR_TEXT),
+            ("Ghost", ghost_display, config.COLOR_TEXT),
             ("Status", status_text, status_col),
             ("Score", str(state.score), config.COLOR_TEXT),
             ("Steps", f"{state.steps} / {state.max_steps}", config.COLOR_TEXT),
@@ -136,15 +140,20 @@ class Dashboard:
             ("Last nodes", str(metrics.last_nodes_expanded), config.COLOR_TEXT),
             ("Total nodes", str(metrics.total_nodes_expanded), config.COLOR_TEXT),
             ("Avg time", f"{metrics.avg_time_ms:.2f} ms/step", config.COLOR_TEXT),
-            ("FPS / Seed", f"{fps} FPS | seed={engine.seed}", config.COLOR_TEXT_MUTED),
-            ("Overlay", "ON" if show_overlay else "OFF", config.COLOR_PATH_OVERLAY if show_overlay else config.COLOR_TEXT_MUTED),
+            ("Speed", speed_display, config.COLOR_TEXT_MUTED),
+            ("Seed", str(engine.seed), config.COLOR_TEXT_MUTED),
+            (
+                "Overlay",
+                "ON" if show_overlay else "OFF",
+                config.COLOR_PATH_OVERLAY if show_overlay else config.COLOR_TEXT_MUTED,
+            ),
         ]
 
         for label, value, val_color in rows:
             lbl_s = self.label_font.render(f"{label}:", True, config.COLOR_TEXT_MUTED)
             val_s = self.bold_font.render(value, True, val_color)
             surface.blit(lbl_s, (x, y))
-            surface.blit(val_s, (x + 105, y))
+            surface.blit(val_s, (x + 100, y))
             y += 20
             if y > height - 150:
                 break
@@ -169,9 +178,9 @@ class Dashboard:
             "R     : Restart episode",
             "1-8   : Switch AI agent",
             "M     : Next map",
-            "G     : Toggle Ghost type",
-            "V     : Toggle Search overlay",
-            "Up/Dn : Increase / Decrease FPS",
+            "G     : Cycle Ghost type",
+            "V     : Toggle Overlay & Targets",
+            "Up/Dn : Speed (tile/s)",
         ]
         for line in shortcuts:
             if y + 15 > height - 4:

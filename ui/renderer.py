@@ -1,17 +1,39 @@
-"""Pygame maze renderer with search-overlay visualization and snapshot support."""
+"""Pygame maze renderer with smooth interpolation, search overlays, and snapshot support."""
 
 import math
-from typing import Any, List, Optional, Tuple
+from typing import Any, List, Optional, Set, Tuple
 
 import pygame
 
 import config
 from core.state import GameState
-from core.types import Action, GhostState
+from core.types import Action, GhostState, Position
+
+
+def _lerp_pixel(
+    prev_pos: Optional[Position],
+    curr_pos: Position,
+    alpha: float,
+    tile_size: int,
+) -> Tuple[int, int]:
+    """Interpolate grid-cell center in pixels, snapping on respawns or resets."""
+    cx = curr_pos[0] * tile_size + tile_size // 2
+    cy = curr_pos[1] * tile_size + tile_size // 2
+    if prev_pos is None or alpha >= 1.0:
+        return cx, cy
+
+    dist = abs(curr_pos[0] - prev_pos[0]) + abs(curr_pos[1] - prev_pos[1])
+    if dist > 1:
+        return cx, cy
+
+    px = prev_pos[0] * tile_size + tile_size // 2
+    py = prev_pos[1] * tile_size + tile_size // 2
+    t = max(0.0, min(1.0, alpha))
+    return int(round(px + (cx - px) * t)), int(round(py + (cy - py) * t))
 
 
 class MazeRenderer:
-    """Renders GameState, AI search overlays, and end-of-game banners."""
+    """Renders GameState, AI search overlays, ghost targets, and end-of-game banners."""
 
     def __init__(self, tile_size: int = config.TILE_SIZE) -> None:
         self.tile_size = tile_size
@@ -32,8 +54,12 @@ class MazeRenderer:
         telemetry: Any = None,
         show_overlay: bool = True,
         tick: Optional[int] = None,
+        prev_state: Optional[GameState] = None,
+        interp_alpha: float = 1.0,
+        ghost_targets: Optional[List[Tuple[int, Position]]] = None,
+        angry_ghost_indices: Optional[Set[int]] = None,
     ) -> None:
-        """Draw the maze, overlays, collectibles, Pac-Man, and ghosts onto surface."""
+        """Draw the maze, overlays, collectibles, interpolated Pac-Man, and ghosts."""
         if tick is None:
             self._mouth_tick += 1
             anim_tick = self._mouth_tick
@@ -55,9 +81,12 @@ class MazeRenderer:
                         surface, config.COLOR_WALL_BORDER, rect, width=1, border_radius=4
                     )
 
-        # Draw search overlay (visited cells & planned path)
-        if show_overlay and telemetry is not None:
-            self._draw_overlay(surface, state, telemetry)
+        # Draw search overlay & ghost target markers
+        if show_overlay:
+            if telemetry is not None:
+                self._draw_overlay(surface, state, telemetry)
+            if ghost_targets:
+                self._draw_ghost_targets(surface, state, ghost_targets)
 
         # Draw food pellets
         food_r = max(3, ts // 8)
@@ -74,12 +103,29 @@ class MazeRenderer:
             pygame.draw.circle(surface, config.COLOR_CAPSULE, (cx, cy), cap_r)
             pygame.draw.circle(surface, (255, 245, 210), (cx, cy), max(2, cap_r // 2))
 
-        # Draw Pac-Man
-        self._draw_pacman(surface, state, anim_tick)
+        # Draw Pac-Man with smooth interpolation
+        prev_pac = prev_state.pacman_pos if prev_state is not None else None
+        pac_px, pac_py = _lerp_pixel(prev_pac, state.pacman_pos, interp_alpha, ts)
+        self._draw_pacman(surface, state, pac_px, pac_py, anim_tick)
 
-        # Draw Ghosts
+        # Draw Ghosts with smooth interpolation
+        angry_set = angry_ghost_indices or set()
         for idx, ghost in enumerate(state.ghosts):
-            self._draw_ghost(surface, ghost, idx, anim_tick)
+            prev_g = (
+                prev_state.ghosts[idx].pos
+                if prev_state is not None and idx < len(prev_state.ghosts)
+                else None
+            )
+            gx_px, gy_px = _lerp_pixel(prev_g, ghost.pos, interp_alpha, ts)
+            self._draw_ghost(
+                surface,
+                ghost,
+                idx,
+                gx_px,
+                gy_px,
+                anim_tick,
+                is_angry=(idx in angry_set),
+            )
 
         # Draw terminal banner
         if state.is_terminal():
@@ -118,19 +164,38 @@ class MazeRenderer:
             for pt in points[1:]:
                 pygame.draw.circle(surface, config.COLOR_PATH_OVERLAY, pt, 4)
 
-    def _draw_pacman(
-        self, surface: pygame.Surface, state: GameState, anim_tick: int
+    def _draw_ghost_targets(
+        self,
+        surface: pygame.Surface,
+        state: GameState,
+        ghost_targets: List[Tuple[int, Position]],
     ) -> None:
         ts = self.tile_size
-        px, py = state.pacman_pos
-        cx = px * ts + ts // 2
-        cy = py * ts + ts // 2
+        half = max(4, ts // 4)
+        for idx, (tx, ty) in ghost_targets:
+            if not (0 <= tx < state.width and 0 <= ty < state.height):
+                continue
+            color = config.COLOR_GHOST_PALETTE[idx % len(config.COLOR_GHOST_PALETTE)]
+            cx = tx * ts + ts // 2
+            cy = ty * ts + ts // 2
+            pygame.draw.line(surface, color, (cx - half, cy - half), (cx + half, cy + half), 2)
+            pygame.draw.line(surface, color, (cx - half, cy + half), (cx + half, cy - half), 2)
+
+    def _draw_pacman(
+        self,
+        surface: pygame.Surface,
+        state: GameState,
+        cx: int,
+        cy: int,
+        anim_tick: int,
+    ) -> None:
+        ts = self.tile_size
         radius = max(8, int(ts * 0.4))
 
         pygame.draw.circle(surface, config.COLOR_PACMAN, (cx, cy), radius)
 
         # Directional animated mouth wedge
-        mouth_open = (anim_tick % 6) < 4
+        mouth_open = (anim_tick % 16) < 10
         if mouth_open:
             angle_map = {
                 Action.EAST: 0.0,
@@ -152,16 +217,20 @@ class MazeRenderer:
             pygame.draw.polygon(surface, config.COLOR_PATH, [(cx, cy), p1, p2])
 
     def _draw_ghost(
-        self, surface: pygame.Surface, ghost: GhostState, idx: int, anim_tick: int
+        self,
+        surface: pygame.Surface,
+        ghost: GhostState,
+        idx: int,
+        cx: int,
+        cy: int,
+        anim_tick: int,
+        is_angry: bool = False,
     ) -> None:
         ts = self.tile_size
-        gx, gy = ghost.pos
-        cx = gx * ts + ts // 2
-        cy = gy * ts + ts // 2
         radius = max(8, int(ts * 0.38))
 
         if ghost.is_scared:
-            if ghost.scared_timer <= 6 and (anim_tick % 4) < 2:
+            if ghost.scared_timer <= 6 and (anim_tick % 12) < 6:
                 body_color = config.COLOR_GHOST_SCARED_FLASH
             else:
                 body_color = config.COLOR_GHOST_SCARED
@@ -190,6 +259,23 @@ class MazeRenderer:
                     (ex + pupil_dx, ey + pupil_dy),
                     max(1, eye_r // 2),
                 )
+
+        # Angry eyebrows for Blinky in Angry mode
+        if is_angry and not ghost.is_scared:
+            pygame.draw.line(
+                surface,
+                (255, 255, 255),
+                (cx - eye_dx - 3, cy - 8),
+                (cx - 1, cy - 5),
+                2,
+            )
+            pygame.draw.line(
+                surface,
+                (255, 255, 255),
+                (cx + eye_dx + 3, cy - 8),
+                (cx + 1, cy - 5),
+                2,
+            )
 
     def _draw_terminal_banner(
         self, surface: pygame.Surface, state: GameState, width: int, height: int

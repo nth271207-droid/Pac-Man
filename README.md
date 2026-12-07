@@ -49,10 +49,10 @@ Khởi chạy giao diện Pygame mặc định:
 python main.py
 ```
 
-Tùy chọn CLI để tái hiện nhanh cấu hình hoặc tình huống lỗi:
+Tùy chọn CLI để tái hiện nhanh cấu hình hoặc tình huống lỗi (tốc độ mặc định là `2` ô/giây = `0.5s/ô`):
 
 ```bash
-python main.py --map 03_medium_2ghosts --agent alphabeta --ghost chasing --seed 0 --fps 10
+python main.py --map 05_classic_4ghosts --agent alphabeta --ghost classic --seed 0 --fps 2
 ```
 
 ### Bảng phím tắt Demo
@@ -65,9 +65,9 @@ python main.py --map 03_medium_2ghosts --agent alphabeta --ghost chasing --seed 
 | `1` – `4` | Chọn thuật toán Tìm đường (`BFS`, `DFS`, `UCS`, `A*`) |
 | `5` – `8` | Chọn thuật toán Đối kháng (`Reflex`, `Minimax`, `Alpha-Beta`, `Expectimax`) |
 | `M` | Chuyển sang bản đồ tiếp theo trong `maps/` |
-| `G` | Đổi kiểu Ma (`RandomGhost` / `ChasingGhost`) |
-| `V` | Bật / Tắt lớp phủ trực quan (`visited_cells` & `planned_path`) |
-| `Up` / `Down` | Tăng / Giảm tốc độ mô phỏng (FPS) |
+| `G` | Đổi kiểu Ma (`Classic` / `ChasingGhost` / `RandomGhost`) |
+| `V` | Bật / Tắt lớp phủ trực quan (`visited_cells`, `planned_path` & mục tiêu ma) |
+| `Up` / `Down` | Tăng / Giảm tốc độ mô phỏng (ô/giây, mặc định `2` = `0.50s/ô`) |
 | `Esc` / `Q` | Thoát demo |
 
 ---
@@ -97,7 +97,11 @@ Kết quả tổng hợp được lưu sẵn tại [results/summary_tables.md](r
 - **Nhóm Search (`BFSAgent`, `DFSAgent`, `UCSAgent`, `AStarAgent`):**
   - Hỗ trợ 2 chế độ: tìm hạt gần nhất (`mode="nearest"`) và ăn toàn bộ hạt (`mode="all_food"` với heuristic `nearest_food_manhattan + Prim MST`, tự chuyển greedy-replan khi số hạt vượt ngưỡng).
   - Trên mê cung không trọng số, `BFS`, `UCS` và `A*` (heuristic chấp nhận được) cho cùng độ dài đường đi tối ưu, trong đó `A*` giảm mạnh số node mở rộng.
-- **Nhóm Ma (`RandomGhost`, `ChasingGhost`):**
+- **Nhóm Ma (`ClassicGhostTeam`: Blinky, Pinky, Inky, Clyde; `RandomGhost`, `ChasingGhost`):**
+  - `Blinky` (Đỏ): đuổi trực tiếp Pac-Man khi Chase, góc trên-phải khi Scatter, bật chế độ `Angry` (đuổi liên tục) khi số hạt còn lại xuống thấp.
+  - `Pinky` (Hồng): nhắm điểm trước mặt Pac-Man 4 ô (kèm bug kinh điển: hướng lên trên thì nhắm 4 ô trên + 4 ô trái), góc trên-trái khi Scatter.
+  - `Inky` (Xanh lơ): nhân đôi vector từ `Blinky` tới điểm trước mặt Pac-Man 2 ô, góc dưới-phải khi Scatter.
+  - `Clyde` (Cam): đuổi Pac-Man khi cách xa > 8 ô, quay về góc dưới-trái khi vào bán kính 8 ô.
   - `RandomGhost`: chọn đều các nước hợp lệ, hạn chế quay đầu ngay lập tức.
   - `ChasingGhost`: `80%` chọn nước đi tối ưu theo khoảng cách BFS (đuổi Pac-Man khi bình thường, chạy trốn khi sợ hãi) và `20%` ngẫu nhiên.
 - **Nhóm Đối kháng (`ReflexAgent`, `MinimaxAgent`, `AlphaBetaAgent`, `ExpectimaxAgent`):**

@@ -6,13 +6,22 @@ import random
 
 import pytest
 
+import config
 from agents.adversarial_agents import (
     AlphaBetaAgent,
     ExpectimaxAgent,
     MinimaxAgent,
     ReflexAgent,
 )
-from agents.ghosts import ChasingGhost, RandomGhost
+from agents.ghosts import (
+    BlinkyGhost,
+    ChasingGhost,
+    ClassicGhostTeam,
+    ClydeGhost,
+    InkyGhost,
+    PinkyGhost,
+    RandomGhost,
+)
 from agents.heuristics import manhattan_distance
 from core import Action, GameEngine, GameState, Maze
 
@@ -166,6 +175,153 @@ class TestAdversarialAgents:
         assert m1.score == m2.score
         assert eng1.pacman_history == eng2.pacman_history
         assert m1.total_nodes_expanded > 0
+
+
+class TestClassicGhosts:
+    def test_default_speed_is_half_second_per_tile(self) -> None:
+        assert config.DEFAULT_FPS == 2
+        assert config.TILE_STEP_SECONDS == pytest.approx(0.5)
+
+    def test_blinky_chase_scatter_and_angry_mode(self) -> None:
+        maze = Maze.from_string(
+            "\n".join(
+                [
+                    "#############",
+                    "#P.........G#",
+                    "#...........#",
+                    "#############",
+                ]
+            )
+        )
+        state = GameState.from_maze(maze)
+        blinky = BlinkyGhost(angry_dot_threshold=5)
+
+        # At step 0 (Scatter wave), >5 dots -> targets upper-right scatter corner (11, 1)
+        assert blinky.is_angry(state) is False
+        assert blinky.scatter_corner(state) == (11, 1)
+        assert blinky.get_target_tile(state, 1) == (11, 1)
+
+        # At step 10 (Chase wave) -> chases Pac-Man directly
+        chase_state = GameState(
+            maze=state.maze,
+            pacman_pos=state.pacman_pos,
+            foods=state.foods,
+            capsules=state.capsules,
+            ghosts=state.ghosts,
+            steps=config.CLASSIC_SCATTER_STEPS,
+        )
+        assert blinky.get_target_tile(chase_state, 1) == state.pacman_pos
+
+        # Angry mode overrides Scatter when remaining dots <= threshold
+        few_foods = frozenset(list(state.foods)[:5])
+        angry_state = GameState(
+            maze=state.maze,
+            pacman_pos=state.pacman_pos,
+            foods=few_foods,
+            capsules=state.capsules,
+            ghosts=state.ghosts,
+            steps=0,
+        )
+        assert blinky.is_angry(angry_state) is True
+        assert blinky.get_target_tile(angry_state, 1) == angry_state.pacman_pos
+
+    def test_pinky_4_ahead_and_up_bug(self) -> None:
+        state = GameState.from_file(PROJECT_ROOT / "maps/05_classic_4ghosts.txt")
+        pinky = PinkyGhost()
+        assert pinky.scatter_corner(state) == (1, 1)
+
+        px, py = state.pacman_pos
+        east_state = GameState(
+            maze=state.maze,
+            pacman_pos=(px, py),
+            foods=state.foods,
+            capsules=state.capsules,
+            ghosts=state.ghosts,
+            steps=config.CLASSIC_SCATTER_STEPS,
+            pacman_dir=Action.EAST,
+        )
+        assert pinky.chase_target(east_state, 2) == (px + 4, py)
+
+        # Classic UP overflow bug: 4 up AND 4 left
+        north_state = GameState(
+            maze=state.maze,
+            pacman_pos=(px, py),
+            foods=state.foods,
+            capsules=state.capsules,
+            ghosts=state.ghosts,
+            steps=config.CLASSIC_SCATTER_STEPS,
+            pacman_dir=Action.NORTH,
+        )
+        assert pinky.chase_target(north_state, 2) == (px - 4, py - 4)
+
+    def test_inky_doubled_vector_from_blinky(self) -> None:
+        maze = Maze.from_string(
+            "\n".join(
+                [
+                    "#############",
+                    "#..G..P....G#",
+                    "#...........#",
+                    "#..........G#",
+                    "#############",
+                ]
+            )
+        )
+        state = GameState.from_maze(maze)
+        inky = InkyGhost()
+        assert inky.scatter_corner(state) == (11, 3)
+
+        # Pac-Man at (6, 1) facing EAST -> pivot = (8, 1); Blinky at (3, 1) -> (13, 1)
+        east_state = GameState(
+            maze=state.maze,
+            pacman_pos=(6, 1),
+            foods=state.foods,
+            capsules=state.capsules,
+            ghosts=state.ghosts,
+            steps=config.CLASSIC_SCATTER_STEPS,
+            pacman_dir=Action.EAST,
+        )
+        assert inky.chase_target(east_state, 3) == (13, 1)
+
+    def test_clyde_8_tile_radius_and_classic_team_determinism(self) -> None:
+        maze = Maze.from_string(
+            "\n".join(
+                [
+                    "#####################",
+                    "#P.................G#",
+                    "#...................#",
+                    "#####################",
+                ]
+            )
+        )
+        state = GameState.from_maze(maze)
+        clyde = ClydeGhost()
+        assert clyde.scatter_corner(state) == (1, 2)
+
+        # Distance between (1,1) and (19,1) is 18 > 8 -> chase Pac-Man
+        assert clyde.chase_target(state, 1) == (1, 1)
+
+        # Distance between (1,1) and (5,1) is 4 <= 8 -> scatter corner
+        close_ghost = state.ghosts[0].__class__(pos=(5, 1), start_pos=(19, 1))
+        close_state = GameState(
+            maze=state.maze,
+            pacman_pos=(1, 1),
+            foods=state.foods,
+            capsules=state.capsules,
+            ghosts=(close_ghost,),
+            steps=config.CLASSIC_SCATTER_STEPS,
+        )
+        assert clyde.chase_target(close_state, 1) == clyde.scatter_corner(close_state)
+
+        # ClassicGhostTeam runs deterministically on 05_classic_4ghosts.txt
+        classic_state = GameState.from_file(
+            PROJECT_ROOT / "maps/05_classic_4ghosts.txt", max_steps=15
+        )
+        eng1 = GameEngine(classic_state, AlphaBetaAgent(depth=1), ClassicGhostTeam(), seed=5)
+        eng2 = GameEngine(classic_state, AlphaBetaAgent(depth=1), ClassicGhostTeam(), seed=5)
+        m1 = eng1.run()
+        m2 = eng2.run()
+        assert m1.score == m2.score
+        assert eng1.pacman_history == eng2.pacman_history
 
 
 class TestPhase3Guardrails:
